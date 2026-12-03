@@ -3,23 +3,25 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\Tecnico;
 
 class TecnicoController{
-    public function index():void{
-        $tecnicos = [
-            ['id' =>'1','nome'=>'Jorge Carneiro','email'=>'jorge@email.com'],
-            ['id' =>'2','nome'=>'Carlos Morato','email'=>'morato@email.com'],
-            ['id' =>'3','nome'=>'Luiz Platini','email'=>'platini@email.com']
-            ];
-            foreach($tecnicos as $tecnico){
-                echo "ID: {$tecnico['id']}<br>";
-                echo "Nome: {$tecnico['nome']}<br>";
-                echo "E-Mail: {$tecnico['email']}<br>";
-            }
+
+    // Rota: ?url=tecnico/index
+    public function index(): void {
+        $tecnicoModel = new Tecnico();
+        $tecnico = tecnicoModel->listarTodos();
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($tecnico, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 
-    public function perfil(string $id = '0'):void{
-        echo "<h1>Consulta de Técnicos</h1>";
-        echo "<p>Consultando o técnico <strong>ID: {$id}</strong></p>";
+    // Rota: ?url=tecnico/perfil/5
+    public function perfil(string $id): void {
+        $tecnicoModel = new Tecnico();
+        $tecnico = $tecnicoModel->buscarPorId($id);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($tecnico, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 }

@@ -15,8 +15,10 @@ class Chamado{
         $this->pdo = Database::getConexao();
     }
 
+    protected string $tabela = 'chamados';
+
     public function listarTodos(): array{
-        $sql = "SELECT * FROM chamados ORDER BY id DESC";
+        $sql = "SELECT c.id, c.titulo, c.descricao, c.prioridade, c.status, c.criado_em, t.nome AS tecnico_nome FROM chamados AS c LEFT JOIN tecnicos AS t ON c.tecnico_id = t.id ORDER BY c.id ASC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
     }

@@ -2,71 +2,66 @@
 
 declare(strict_types=1);
 
-namespace App\Models;
+namespace App\models;
 
 use Config\Database;
 use PDO;
 
-class Chamado{
-    private PDO $pdo;
+class Tecnico extends BaseModel
+{
+
+    protected string $tabela = 'tecnicos';
 
     public function __construct()
     {
         $this->pdo = Database::getConexao();
     }
 
-    public function listarTodos(): array{
-        $sql = "SELECT * FROM chamados ORDER BY id DESC";
+    //Buscar todos os tecnicos
+    public function listarTodos(): array
+    {
+        $sql = "SELECT * FROM tecnicos ORDER BY id DESC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
     }
 
-    public function listarPorStatus(string $status): array{
-        $sql = "SELECT * FROM chamados WHERE status = :status ORDER BY id DESC";
+    //Buscar tecnico por ID
+
+
+    //Criar tecnico
+    public function criar(string $nome, string $especialidade): bool
+    {
+        $sql = "INSERT INTO tecnicos(nome, especialidade) VALUES(:nome, :especialidade)";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(":status",$status,PDO::PARAM_STR);
+        $stmt->bindParam(':nome', $nome, PDO::PARAM_STR);
+        $stmt->bindParam(':especialidade', $especialidade, PDO::PARAM_STR);
+
+        return $stmt->execute();
+    }
+
+    //Atualizar tecnico
+    public function atualizar(string $id, string $nome, string $especialidade): bool
+    {
+        $sql = "UPDATE tecnicos SET nome = :nome, especialidade = :especialidade WHERE id = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
+        $stmt->bindParam(':descricao', $descricao, PDO::PARAM_STR);
+        $stmt->bindParam(':prioridade', $prioridade, PDO::PARAM_STR);
+        $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+
+        return $stmt->execute();
+    }
+
+
+
+    // 03 - MVC - S2_R1_AT1
+    public function listarPorStatus(string $status): array
+    {
+        $sql = "SELECT * FROM tecnicos WHERE status = :status ORDER BY id DESC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(":status", $status, PDO::PARAM_STR);
         $stmt->execute();
         return $stmt->fetchAll();
-    }
-
-    public function buscarPorId(int $id): ? array{
-        $sql = "SELECT * FROM chamados WHERE id = :id";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id',$id,PDO::PARAM_INT);
-        $stmt->execute();
-        $resultado = $stmt->fetch();
-        return $resultado ?: null;
-    }
-
-    public function criar(string $titulo, string $descricao, string $prioridade = 'Media'): bool{
-        $sql = "INSERT INTO chamados(titulo,descricao,prioridade) VALUES (:titulo,:descricao,:prioridade)";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':titulo',$titulo,PDO::PARAM_STR);
-        $stmt->bindParam(':descricao',$descricao,PDO::PARAM_STR);
-        $stmt->bindParam(':prioridade',$prioridade,PDO::PARAM_STR);
-
-        return $stmt->execute();
-    }
-
-    public function atualizar(int $id, string $titulo, string $descricao, string $prioridade, string $status): bool{
-        $sql = "UPDATE chamados SET titulo = :titulo, descricao = :descricao, prioridade = :prioridade, status = :status WHERE id = :id";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id',$id, PDO::PARAM_INT);
-        $stmt->bindParam(':titulo',$titulo, PDO::PARAM_STR);
-        $stmt->bindParam(':descricao',$descricao, PDO::PARAM_STR);
-        $stmt->bindParam(':prioridade',$prioridade, PDO::PARAM_STR);
-        $stmt->bindParam(':status',$status, PDO::PARAM_STR);
-
-        return $stmt->execute();
-    }
-
-    public function excluir(int $id): bool{
-        $sql = "DELETE FROM chamados WHERE id = :id";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id',$id,PDO::PARAM_INT);
-
-        return $stmt->execute();
     }
 }
